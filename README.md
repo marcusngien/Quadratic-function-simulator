@@ -8,8 +8,7 @@
 
 An interactive, single-file web app for learning quadratic functions. Change **a**, **b** and **c** and watch the parabola and the full step-by-step solution update in real time, including a **cross-multiplication (十字相乘法)** diagram.
 
-> 📸 Add a screenshot here, e.g. `![Screenshot](screenshot.png)`
-> 🔗 Live demo (after enabling GitHub Pages): `https://<your-username>.github.io/<repo-name>/`
+
 
 ### Features
 
@@ -94,8 +93,7 @@ Add a license of your choice, for example [MIT](https://choosealicense.com/licen
 
 一个用来学习二次函数的交互式网页，只有一个 HTML 文件。调整 **a、b、c**，抛物线和完整的解题步骤会实时变化，其中包括**十字相乘法**图解。
 
-> 📸 在这里放一张截图，例如 `![截图](screenshot.png)`
-> 🔗 在线演示（开启 GitHub Pages 后）：`https://<你的用户名>.github.io/<仓库名>/`
+
 
 ### 功能
 
