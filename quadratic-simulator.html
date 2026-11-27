@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadratic Function Simulator</title>
+<style>
+  :root { color-scheme: light; --line:#d7e2f2; --text:#17233d; --muted:#60708d; --accent:#4169e1; --cyan:#087f8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,Segoe UI,Arial,sans-serif; background:linear-gradient(135deg,#f7faff,#e8f0ff 55%,#f4f8ff); color:var(--text); min-height:100vh; padding:28px 16px; }
+  .wrap { max-width:1100px; margin:auto; }
+  h1 { font-size:clamp(1.7rem,4vw,2.5rem); margin:0 0 8px; letter-spacing:-.04em; }
+  header p { margin:0; color:var(--muted); }
+  header { margin-bottom:22px; }
+  .formula { display:inline-block; margin-top:15px; padding:12px 18px; border:1px solid #cbd9f0; border-radius:14px; background:#fff; font-size:1.35rem; font-weight:700; }
+  .layout { display:grid; grid-template-columns:330px 1fr; gap:18px; align-items:start; }
+  .panel,.graph-card { background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 35px #34508016; }
+  .panel { padding:20px; }
+  .panel h2,.graph-card h2 { margin:0 0 18px; font-size:1.1rem; }
+  .control { margin:20px 0 25px; }
+  .control-top { display:flex; justify-content:space-between; margin-bottom:10px; }
+  label { font-weight:700; }
+  output { color:var(--cyan); font-weight:800; font-size:1.08rem; }
+  input[type=range] { width:100%; accent-color:var(--accent); cursor:pointer; }
+  .range-labels { display:flex; justify-content:space-between; color:#71809a; font-size:.75rem; }
+  .number-row { display:flex; align-items:center; gap:8px; margin-top:9px; color:var(--muted); font-size:.85rem; }
+  input[type=number] { width:90px; padding:7px 9px; background:#f7f9fe; border:1px solid #cbd7e9; border-radius:8px; }
+  .note { color:var(--muted); font-size:.82rem; line-height:1.5; }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  button { border:1px solid #c7d5ec; background:#edf3ff; color:#24385f; padding:9px 12px; border-radius:10px; cursor:pointer; font-weight:650; }
+  button:hover { background:#dce8ff; }
+  .graph-card { padding:18px; min-width:0; }
+  .legend { color:var(--muted); font-size:.8rem; }
+  .graph-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .graph-head h2 { margin:0; }
+  canvas { display:block; width:100%; height:430px; margin-top:12px; border-radius:12px; background:#f8fbff; border:1px solid #e0e9f6; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  .stat { background:#f5f8ff; border:1px solid #dce6f4; padding:12px; border-radius:12px; }
+  .stat small { display:block; color:var(--muted); margin-bottom:5px; }
+  .stat strong { font-size:1rem; overflow-wrap:anywhere; }
+  .stat.x { background:#fff3f4; border-color:#f3c9ce; }
+  .stat.x strong { color:#b8323f; font-size:1.1rem; }
+  .stat.y { background:#fff8ea; border-color:#f1dba8; }
+  .stat.v { background:#e9f8f7; border-color:#b8e5df; }
+  .stat.dim { opacity:.55; }
+  .working { margin-top:16px; padding:17px; border-radius:15px; background:#f7f9ff; border:1px solid #dce6f4; }
+  .working h2 { margin:0 0 12px; font-size:1.1rem; }
+  .step { display:flex; gap:12px; padding:12px 14px; margin-top:9px; background:#fff; border:1px solid #e0e8f4; border-radius:12px; }
+  .num { flex:none; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; display:grid; place-items:center; font-size:.9rem; }
+  .body { min-width:0; flex:1; }
+  .body h3 { margin:2px 0 6px; font-size:.95rem; color:#33476e; }
+  .eq { font-size:1.15rem; font-weight:700; line-height:1.8; overflow-wrap:anywhere; }
+  .eq mark { background:#d9f3f1; color:#087f8c; padding:1px 7px; border-radius:6px; }
+  .hint { margin:4px 0 0; color:var(--muted); font-size:.85rem; line-height:1.5; }
+  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.2; margin:0 3px; font-size:.9em; }
+  .frac > span { padding:0 5px; }
+  .frac > span:first-child { border-bottom:2px solid currentColor; }
+  .cross-grid { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:center; margin-top:10px; }
+  .cross-grid:empty { display:none; }
+  .cross-grid svg { width:520px; max-width:100%; background:#fffaf0; border:1px solid #f1dba8; border-radius:14px; }
+  .cross-notes { flex:1; min-width:230px; font-size:.95rem; line-height:1.9; font-weight:600; }
+  .cross-notes .row { padding:2px 0; }
+  @media(max-width:800px) { .layout { grid-template-columns:1fr; } canvas { height:360px; } }
+  @media(max-width:520px) { body { padding:18px 10px; } .stats { grid-template-columns:1fr 1fr; } canvas { height:310px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quadratic Function Simulator</h1>
+    <p>Change a, b and c to see how the parabola changes in real time.</p>
+    <div class="formula" id="formulaDisplay">f(x) = 1x² + 0x + 0</div>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <h2>Adjust the values</h2>
+      <div class="control">
+        <div class="control-top"><label for="a">a — direction & width</label><output id="aOut">1</output></div>
+        <input id="a" type="range" min="-5" max="5" step="0.1" value="1">
+        <div class="range-labels"><span>-5</span><span>0</span><span>5</span></div>
+        <div class="number-row">Exact value: <input id="aNum" type="number" min="-5" max="5" step="0.1" value="1"></div>
+      </div>
+      <div class="control">
+        <div class="control-top"><label for="b">b — horizontal position</label><output id="bOut">0</output></div>
+        <input id="b" type="range" min="-10" max="10" step="0.1" value="0">
+        <div class="range-labels"><span>-10</span><span>0</span><span>10</span></div>
+        <div class="number-row">Exact value: <input id="bNum" type="number" min="-10" max="10" step="0.1" value="0"></div>
+      </div>
+      <div class="control">
+        <div class="control-top"><label for="c">c — y-intercept</label><output id="cOut">0</output></div>
+        <input id="c" type="range" min="-10" max="10" step="0.1" value="0">
+        <div class="range-labels"><span>-10</span><span>0</span><span>10</span></div>
+        <div class="number-row">Exact value: <input id="cNum" type="number" min="-10" max="10" step="0.1" value="0"></div>
+      </div>
+      <p class="note">Note: a cannot be 0. If a = 0, the function becomes linear rather than quadratic.</p>
+      <div class="buttons">
+        <button data-a="1" data-b="0" data-c="0">Basic: x²</button>
+        <button data-a="-1" data-b="0" data-c="0">Inverted: −x²</button>
+        <button data-a="3" data-b="0" data-c="0">Narrow: 3x²</button>
+        <button data-a="0.5" data-b="0" data-c="0">Wide: 0.5x²</button>
+        <button data-a="1" data-b="7" data-c="10">Cross: x²+7x+10</button>
+        <button data-a="1" data-b="-7" data-c="12">Cross: x²−7x+12</button>
+        <button data-a="1" data-b="-1" data-c="-6">Cross: x²−x−6</button>
+        <button data-a="2" data-b="7" data-c="6">Cross: 2x²+7x+6</button>
+        <button id="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="graph-card">
+      <div class="graph-head"><h2>Live graph</h2><span class="legend">● Parabola &nbsp; ── x-axis / y-axis</span></div>
+      <canvas id="graph" aria-label="Graph of the quadratic function"></canvas>
+      <div class="stats">
+        <div class="stat"><small>Graph shape</small><strong id="direction"></strong></div>
+        <div class="stat"><small>Width</small><strong id="width"></strong></div>
+        <div class="stat y"><small>Y-intercept</small><strong id="yIntercept"></strong></div>
+        <div class="stat x" id="x1Card"><small>X-intercept 1</small><strong id="x1"></strong></div>
+        <div class="stat x" id="x2Card"><small>X-intercept 2</small><strong id="x2"></strong></div>
+        <div class="stat"><small>Axis of symmetry</small><strong id="axis"></strong></div>
+        <div class="stat v"><small>Turning point</small><strong id="vertex"></strong></div>
+      </div>
+
+      <section class="working">
+        <h2>Solution</h2>
+        <div class="step"><div class="num">1</div><div class="body"><h3>Shape</h3><div class="eq" id="s1"></div><p class="hint" id="h1"></p></div></div>
+        <div class="step"><div class="num">2</div><div class="body"><h3>y-intercept</h3><div class="eq" id="s2"></div><p class="hint" id="h2"></p></div></div>
+        <div class="step"><div class="num">3</div><div class="body"><h3>Roots (factorise by cross-multiplication)</h3><div class="eq" id="s3"></div><div class="cross-grid" id="crossGrid"></div><div class="eq" id="s3b"></div><p class="hint" id="h3"></p></div></div>
+        <div class="step"><div class="num">4</div><div class="body"><h3>Axis of symmetry</h3><div class="eq" id="s4"></div><p class="hint" id="h4"></p></div></div>
+        <div class="step"><div class="num">5</div><div class="body"><h3>Maximum / Minimum point</h3><div class="eq" id="s5"></div><p class="hint" id="h5"></p></div></div>
+        <div class="step"><div class="num">6</div><div class="body"><h3>Sketch</h3><p class="hint" id="h6" style="margin:0"></p></div></div>
+      </section>
+    </section>
+  </main>
+</div>
+<script>
+const ids=['a','b','c'], values={a:1,b:0,c:0};
+const canvas=document.getElementById('graph'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n.toFixed(2)).toString();
+const cn=n=>Math.abs(n)<1e-9?'0':Number(n.toFixed(3)).toString();
+const sg=n=>n<0?'−':'+';
+function setValue(key,value){
+  let n=Number(value); if(!Number.isFinite(n))return;
+  n=Math.max(key==='a'?-5:-10,Math.min(key==='a'?5:10,n));
+  if(key==='a'&&Math.abs(n)<1e-6)n=0.1;
+  values[key]=n; $(key).value=n; $(key+'Num').value=n; $(key+'Out').textContent=fmt(n); update();
+}
+ids.forEach(k=>{
+  $(k).addEventListener('input',e=>setValue(k,e.target.value));
+  $(k+'Num').addEventListener('change',e=>setValue(k,e.target.value));
+});
+document.querySelectorAll('button[data-a]').forEach(btn=>btn.addEventListener('click',()=>{
+  setValue('a',btn.dataset.a);setValue('b',btn.dataset.b);setValue('c',btn.dataset.c);
+}));
+$('reset').addEventListener('click',()=>{setValue('a',1);setValue('b',0);setValue('c',0);});
+
+// linear factor like "2x + 5", "x − 3", "−x + 4"
+function lin(k,m){
+  const kt=k===1?'x':k===-1?'−x':cn(k)+'x';
+  return m===0?kt:`${kt} ${sg(m)} ${cn(Math.abs(m))}`;
+}
+function findCross(a,b,c){
+  if(![a,b,c].every(Number.isInteger)||c===0)return null;
+  for(let p=1;p<=Math.abs(a);p++){
+    if(a%p)continue; const q=a/p;
+    for(let r=-Math.abs(c);r<=Math.abs(c);r++){
+      if(r===0||c%r)continue; const s=c/r;
+      if(p*s+q*r===b)return {p,q,r,s};
+    }
+  }
+  return null;
+}
+function gcd(x,y){return y?gcd(y,x%y):x;}
+function fr(n,d){ if(d<0){n=-n;d=-d} const g=gcd(Math.abs(n),d)||1; n/=g; d/=g; const sgn=n<0?'−':''; return d===1?sgn+Math.abs(n):`${sgn}<span class="frac"><span>${Math.abs(n)}</span><span>${d}</span></span>`; }
+function quad(a,b,c){
+  const t=(k,v)=>Math.abs(k)===1?v:cn(Math.abs(k))+v;
+  let s=(a<0?'−':'')+t(a,'x²');
+  if(b!==0)s+=` ${sg(b)} ${t(b,'x')}`;
+  if(c!==0)s+=` ${sg(c)} ${cn(Math.abs(c))}`;
+  return s;
+}
+function crossHTML(f){
+  const {p,q,r,s}=f;
+  const tx=k=>k===1?'x':k===-1?'−x':cn(k)+'x';
+  const W=t=>t.startsWith('−')?`(${t})`:t;
+  const qr=q*r, ps=p*s, sum=qr+ps;
+  const sq=p*q===1?'x²':p*q===-1?'−x²':cn(p*q)+'x²';
+  const sumT=sum===0?'0':tx(sum);
+  const C1='#e09a28', C2='#d65b6b', CB='#4169e1', CM='#7a4fd0', CT='#087f8c';
+  const svg=`<svg viewBox="0 0 560 300" role="img" aria-label="Cross-multiplication diagram">
+  <defs>
+    <marker id="ah1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${C1}"/></marker>
+    <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${C2}"/></marker>
+  </defs>
+  <g font-size="12" fill="#60708d" text-anchor="middle">
+    <text x="80" y="20">factors of a</text><text x="230" y="20">factors of c</text><text x="450" y="20">cross products</text>
+  </g>
+  <g font-size="28" font-weight="800" text-anchor="middle">
+    <text x="80" y="70" fill="${CB}">${tx(p)}</text>
+    <text x="80" y="165" fill="${CB}">${tx(q)}</text>
+    <text x="230" y="70" fill="${CM}">${cn(r)}</text>
+    <text x="230" y="165" fill="${CM}">${cn(s)}</text>
+    <text x="450" y="70" fill="${C2}">${tx(qr)}</text>
+    <text x="450" y="165" fill="${C1}">${tx(ps)}</text>
+    <text x="80" y="250" fill="${CB}">${sq}</text>
+    <text x="230" y="250" fill="${CM}">${cn(r*s)}</text>
+    <text x="450" y="250" fill="${CT}">${sumT}</text>
+  </g>
+  <text x="450" y="135" font-size="24" font-weight="800" text-anchor="middle" fill="#60708d">+</text>
+  <g stroke-width="3" stroke-linecap="round">
+    <line x1="108" y1="66" x2="205" y2="152" stroke="${C1}" marker-end="url(#ah1)"/>
+    <line x1="108" y1="152" x2="205" y2="66" stroke="${C2}" marker-end="url(#ah2)"/>
+  </g>
+  <line x1="330" y1="30" x2="330" y2="270" stroke="#c7d5ec" stroke-width="2"/>
+  <line x1="20" y1="205" x2="540" y2="205" stroke="#33476e" stroke-width="2.5"/>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="450" y="92" fill="${C2}">${W(tx(q))} × ${W(cn(r))}</text>
+    <text x="450" y="187" fill="${C1}">${W(tx(p))} × ${W(cn(s))}</text>
+    <text x="80" y="278" fill="#60708d">${W(tx(p))} × ${W(tx(q))}</text>
+    <text x="230" y="278" fill="#60708d">${W(cn(r))} × ${W(cn(s))}</text>
+    <text x="450" y="278" fill="#60708d">${tx(qr)} ${sg(ps)} ${tx(Math.abs(ps))}</text>
+  </g></svg>`;
+  const notes=`<div class="cross-notes">
+    <div class="row">① a: <b style="color:${CB}">${tx(p)} × ${tx(q)} = ${sq}</b></div>
+    <div class="row">② c: <b style="color:${CM}">${cn(r)} × ${cn(s)} = ${cn(r*s)}</b></div>
+    <div class="row">③ Cross multiply:<br>
+      <b style="color:${C1}">${tx(p)} × ${W(cn(s))} = ${tx(ps)}</b><br>
+      <b style="color:${C2}">${tx(q)} × ${W(cn(r))} = ${tx(qr)}</b></div>
+    <div class="row">④ Add: ${tx(qr)} ${sg(ps)} ${tx(Math.abs(ps))} = <b style="color:${CT}">${sumT}</b> = b ✓</div>
+  </div>`;
+  return svg+notes;
+}
+function update(){
+  const {a,b,c}=values;
+  $('formulaDisplay').textContent=`f(x) = ${cn(a)}x² ${sg(b)} ${cn(Math.abs(b))}x ${sg(c)} ${cn(Math.abs(c))}`;
+  const xv=-b/(2*a), D=b*b-4*a*c, up=a>0;
+  const INT=[a,b,c].every(Number.isInteger);
+  const N=(n,d=1)=>INT?fr(n,d):cn(n/d);
+  const P=t=>t.startsWith('−')?`(${t})`:t;
+  const xs=N(-b,2*a), ys=N(4*a*c-b*b,4*a);
+  const shape=up?'U-shape · Minimum':'N-shape · Maximum';
+  const width=Math.abs(a)>1.05?'Narrow':Math.abs(a)<0.95?'Wide':'Standard';
+  $('direction').textContent=shape; $('width').textContent=width;
+  $('yIntercept').innerHTML=`(0, ${N(c)})`;
+  $('axis').innerHTML=`x = ${xs}`;
+  $('vertex').innerHTML=`(${xs}, ${ys})`;
+
+  const f=findCross(a,b,c), cf=INT&&c===0&&b!==0;
+  let rs=[], s3b='', h3='', cross='';
+  if(f){
+    const {p,q,r,s}=f;
+    rs=[[-r/p,N(-r,p)],[-s/q,N(-s,q)]];
+    cross=crossHTML(f);
+    s3b=`(${lin(p,r)})(${lin(q,s)}) = 0<br>${lin(p,r)} = 0 or ${lin(q,s)} = 0<br>`;
+    h3='Cross-multiplication: the two cross products must add up to b. Then each bracket equals 0.';
+  }else if(cf){
+    rs=[[0,'0'],[-b/a,N(-b,a)]];
+    s3b=`x(${lin(a,b)}) = 0<br>x = 0 or ${lin(a,b)} = 0<br>`;
+    h3='c = 0, so take out the common factor x first.';
+  }else if(D>1e-9){
+    const sq=Math.sqrt(D), r1=(-b-sq)/(2*a), r2=(-b+sq)/(2*a);
+    rs=[[r1,cn(r1)],[r2,cn(r2)]];
+    s3b=`D = b² − 4ac = ${cn(D)}<br>x = (−b ± √D) ÷ 2a<br>`;
+    h3='This one does not factorise with whole numbers, so use the formula.';
+  }else if(Math.abs(D)<=1e-9){
+    rs=[[xv,xs]]; s3b='D = b² − 4ac = 0<br>x = −b ÷ 2a<br>'; h3='D = 0 → the graph just touches the x-axis.';
+  }else{
+    s3b=`D = b² − 4ac = ${cn(D)} &lt; 0<br>`; h3='D < 0 → no real roots, the graph never meets the x-axis.';
+  }
+  rs.sort((m,n)=>m[0]-n[0]);
+  if(rs.length===2&&Math.abs(rs[0][0]-rs[1][0])<1e-9)rs=[rs[0]];
+  s3b+=rs.length?`x = <mark>${rs.map(r=>r[1]).join(' or ')}</mark>`:'<mark>No real roots</mark>';
+  $('x1').innerHTML=rs.length?`(${rs[0][1]}, 0)`:'None';
+  $('x2').innerHTML=rs.length===2?`(${rs[1][1]}, 0)`:rs.length===1?'Same as X₁':'None';
+  $('x1Card').classList.toggle('dim',!rs.length);
+  $('x2Card').classList.toggle('dim',rs.length<2);
+
+  $('s1').innerHTML=`a = <mark>${cn(a)}</mark> ${up?'> 0':'< 0'}, shape = <mark>${up?'U':'n'}</mark>`;
+  $('h1').textContent=`${up?'Opens upwards, so it has a minimum point':'Opens downwards, so it has a maximum point'}. |a| = ${cn(Math.abs(a))} → ${width.toLowerCase()} curve.`;
+  $('s2').innerHTML=`c = ${N(c)}, y-intercept = <mark>${N(c)}</mark>`;
+  $('h2').innerHTML=`Plot (0, ${N(c)}).`;
+  $('s3').innerHTML=`When f(x) = 0<br>${quad(a,b,c)} = 0`;
+  $('crossGrid').innerHTML=cross;
+  $('s3b').innerHTML=s3b; $('h3').textContent=h3;
+
+  if(rs.length===2&&(f||cf)){
+    $('s4').innerHTML=`x = (x₁ + x₂) ÷ 2<br>x = (${P(rs[0][1])} + ${P(rs[1][1])}) ÷ 2 = <mark>${xs}</mark>`;
+    $('h4').textContent='The axis of symmetry is exactly halfway between the two roots.';
+  }else{
+    $('s4').innerHTML=`x = −b ÷ 2a = ${P(N(-b))} ÷ ${N(2*a)} = <mark>${xs}</mark>`;
+    $('h4').textContent='A vertical mirror line through the turning point.';
+  }
+  const ta=a===1?`(${xs})²`:a===-1?`−(${xs})²`:`${cn(a)}(${xs})²`;
+  const tb=b===0?'':` ${sg(b)} ${Math.abs(b)===1?'':cn(Math.abs(b))}(${xs})`;
+  const tc=c===0?'':` ${sg(c)} ${cn(Math.abs(c))}`;
+  $('s5').innerHTML=`f(${xs}) = ${ta}${tb}${tc}<br>f(${xs}) = <mark>${ys}</mark><br>${up?'Minimum':'Maximum'} point = <mark>(${xs}, ${ys})</mark>`;
+  $('h5').textContent='Put the axis of symmetry value back into f(x) to get the y-coordinate.';
+  $('h6').textContent=`Mark the y-intercept${rs.length?', the root'+(rs.length>1?'s':''):''} and the ${up?'minimum':'maximum'} point, then draw a smooth symmetrical ${up?'U':'n'}-shape.`;
+  draw();
+}
+function draw(){
+  const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=rect.width,H=rect.height,xmin=-10,xmax=10,ymin=-10,ymax=10;
+  const X=x=>(x-xmin)/(xmax-xmin)*W, Y=y=>H-(y-ymin)/(ymax-ymin)*H;
+  ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';
+  for(let x=xmin;x<=xmax;x++){
+    ctx.strokeStyle=x===0?'#8093b8':'#e2eaf5';ctx.lineWidth=x===0?1.7:1;
+    ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke();
+    if(x!==0&&x%2===0){ctx.fillStyle='#667792';ctx.textAlign='center';ctx.fillText(x,X(x),Y(0)+15);}
+  }
+  for(let y=ymin;y<=ymax;y++){
+    ctx.strokeStyle=y===0?'#8093b8':'#e2eaf5';ctx.lineWidth=y===0?1.7:1;
+    ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y));ctx.stroke();
+    if(y!==0&&y%2===0){ctx.fillStyle='#667792';ctx.textAlign='left';ctx.fillText(y,X(0)+6,Y(y)-4);}
+  }
+  ctx.fillStyle='#60708d';ctx.textAlign='right';ctx.fillText('x',W-9,Y(0)-9);
+  ctx.textAlign='left';ctx.fillText('y',X(0)+8,14);
+  const {a,b,c}=values;
+  ctx.beginPath();let started=false;
+  for(let px=0;px<=W;px++){
+    const x=xmin+(px/W)*(xmax-xmin),y=a*x*x+b*x+c;
+    if(y<ymin-50||y>ymax+50){started=false;continue;}
+    if(!started){ctx.moveTo(px,Y(y));started=true;}else ctx.lineTo(px,Y(y));
+  }
+  ctx.strokeStyle='#4169e1';ctx.lineWidth=3;ctx.shadowColor='#9bb4ff';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  function mark(x,y,label,fill,dx,dy){
+    if(x<xmin||x>xmax||y<ymin||y>ymax)return;
+    const px=X(x),py=Y(y);
+    ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.font='bold 11px system-ui';ctx.textAlign='left';ctx.fillStyle='#263957';ctx.fillText(label,px+dx,py+dy);
+  }
+  const xv=-b/(2*a),yv=a*xv*xv+b*xv+c,disc=b*b-4*a*c;
+  mark(0,c,`Y (0, ${cn(c)})`,'#e09a28',8,15);
+  if(disc>=-1e-9){
+    const s=Math.sqrt(Math.max(0,disc)),r1=(-b-s)/(2*a),r2=(-b+s)/(2*a);
+    mark(r1,0,`X (${cn(r1)}, 0)`,'#d65b6b',8,-9);
+    if(Math.abs(r2-r1)>1e-8)mark(r2,0,`X (${cn(r2)}, 0)`,'#d65b6b',8,15);
+  }
+  mark(xv,yv,`${a>0?'Min':'Max'} (${cn(xv)}, ${cn(yv)})`,'#13a6a0',8,-12);
+}
+new ResizeObserver(draw).observe(canvas);
+update();
+</script>
+</body>
+</html>
