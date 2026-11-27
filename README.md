@@ -58,19 +58,9 @@ x            2      |    4x
 
 No build step and no dependencies. It is plain HTML, CSS and JavaScript.
 
-```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
-```
 
-Then open `quadratic-simulator.html` in your browser. (Rename it to `index.html` if you want GitHub Pages to serve it at the root.)
 
-### Deploy with GitHub Pages
 
-1. Rename `quadratic-simulator.html` to `index.html`.
-2. Push to GitHub.
-3. Go to **Settings → Pages**, choose your branch and the `/ (root)` folder, then save.
-4. Your site will be live at `https://<your-username>.github.io/<repo-name>/`.
 
 ### Tech stack
 
@@ -148,14 +138,6 @@ git clone https://github.com/<你的用户名>/<仓库名>.git
 cd <仓库名>
 ```
 
-然后用浏览器打开 `quadratic-simulator.html` 即可。（如果想让 GitHub Pages 直接在根目录显示，把它改名为 `index.html`。）
-
-### 用 GitHub Pages 发布
-
-1. 把 `quadratic-simulator.html` 改名为 `index.html`。
-2. 推送到 GitHub。
-3. 打开 **Settings → Pages**，选择分支和 `/ (root)` 文件夹，然后保存。
-4. 网站会发布在 `https://<你的用户名>.github.io/<仓库名>/`。
 
 ### 技术栈
 
